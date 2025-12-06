@@ -1,15 +1,16 @@
 # depslib dependency file v1.0
-1764810730 source:c:\users\hp\desktop\studies\projet_c\c-lingo\exercices.c
+1764983520 source:c:\users\hp\desktop\studies\projet_c\c-lingo\exercices.c
 	<stdio.h>
 	"exercices.h"
 
-1764810730 c:\users\hp\desktop\studies\projet_c\c-lingo\exercices.h
+1764980328 c:\users\hp\desktop\studies\projet_c\c-lingo\exercices.h
 	"structures.h"
 
-1764809415 c:\users\hp\desktop\studies\projet_c\c-lingo\structures.h
+1764980663 c:\users\hp\desktop\studies\projet_c\c-lingo\structures.h
 
-1764809415 source:c:\users\hp\desktop\studies\projet_c\c-lingo\main.c
+1764981574 source:c:\users\hp\desktop\studies\projet_c\c-lingo\main.c
 	<stdio.h>
 	<stdlib.h>
+	<string.h>
 	"exercices.h"
 
