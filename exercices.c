@@ -118,10 +118,83 @@ Exercice banque_exercices[] = {
         .solution = "#include <stdio.h>\n\nvoid tri_bulles(int tab[], int taille) {\n    for(int i = 0; i < taille-1; i++) {\n        for(int j = 0; j < taille-i-1; j++) {\n            if(tab[j] > tab[j+1]) {\n                // Echanger\n                int temp = tab[j];\n                tab[j] = tab[j+1];\n                tab[j+1] = temp;\n            }\n        }\n    }\n}\n\nint main() {\n    int tab[] = {5, 2, 8, 1, 9};\n    int taille = 5;\n    \n    tri_bulles(tab, taille);\n    \n    printf(\"Tableau trie: \");\n    for(int i = 0; i < taille; i++) {\n        printf(\"%d \", tab[i]);\n    }\n    printf(\"\\n\");\n    \n    return 0;\n}",
         .tests = {"Tri fonctionnel", "Echange correct"},
         .explication = "Le tri a bulles compare les elements adjacents et les echange si necessaire."
+    },
+
+        {
+        .id = 11,
+        .titre = "Fonction avec plusieurs parametres",
+        .enonce = "Ecrire une fonction 'maximum' qui prend trois entiers et retourne le plus grand.",
+        .categorie = FONCTIONS,
+        .niveau = 2,
+        .points = 15,
+        .solution = "#include <stdio.h>\n\nint maximum(int a, int b, int c) {\n    int max = a;\n    if(b > max) max = b;\n    if(c > max) max = c;\n    return max;\n}\n\nint main() {\n    int a = 5, b = 9, c = 3;\n    printf(\"Le maximum est: %d\\n\", maximum(a, b, c));\n    return 0;\n}",
+        .tests = {"Fonction correcte", "Test des 3 cas"},
+        .explication = "Une fonction peut prendre plusieurs parametres. Comparez-les avec des if."
+    },
+
+    {
+        .id = 12,
+        .titre = "Tableau et boucle",
+        .enonce = "Creer un tableau de 5 entiers, le remplir avec des valeurs et afficher la somme.",
+        .categorie = BOUCLES,
+        .niveau = 2,
+        .points = 15,
+        .solution = "#include <stdio.h>\n\nint main() {\n    int tab[5] = {1, 2, 3, 4, 5};\n    int somme = 0;\n    \n    for(int i = 0; i < 5; i++) {\n        somme += tab[i];\n    }\n    \n    printf(\"Somme: %d\\n\", somme);\n    return 0;\n}",
+        .tests = {"Tableau correct", "Boucle fonctionnelle"},
+        .explication = "Un tableau stocke plusieurs valeurs du meme type. Les indices commencent a 0."
+    },
+
+    // ============ NIVEAU 3 : POINTEURS AVANCES ============
+    {
+        .id = 13,
+        .titre = "Pointeurs et tableaux",
+        .enonce = "Utiliser un pointeur pour parcourir un tableau et afficher ses elements.",
+        .categorie = POINTEURS,
+        .niveau = 3,
+        .points = 20,
+        .solution = "#include <stdio.h>\n\nint main() {\n    int tab[] = {10, 20, 30, 40, 50};\n    int *ptr = tab;  // ptr pointe sur le premier element\n    \n    for(int i = 0; i < 5; i++) {\n        printf(\"Element %d: %d\\n\", i, *(ptr + i));\n    }\n    \n    return 0;\n}",
+        .tests = {"Pointeur sur tableau", "Affichage correct"},
+        .explication = "Le nom d'un tableau est un pointeur constant sur son premier element."
+    },
+
+    {
+        .id = 14,
+        .titre = "Structure avec pointeurs",
+        .enonce = "Creer une structure Voiture avec modele et prix. Utiliser un pointeur pour l'afficher.",
+        .categorie = STRUCTURES,
+        .niveau = 3,
+        .points = 25,
+        .solution = "#include <stdio.h>\n#include <string.h>\n\ntypedef struct {\n    char modele[50];\n    float prix;\n} Voiture;\n\nint main() {\n    Voiture v1 = {\"Toyota\", 20000.50};\n    Voiture *ptr = &v1;\n    \n    printf(\"Modele: %s\\n\", ptr->modele);\n    printf(\"Prix: %.2f\\n\", ptr->prix);\n    \n    return 0;\n}",
+        .tests = {"Structure correcte", "Pointeur utilise"},
+        .explication = "ptr->champ est equivalent a (*ptr).champ pour acceder aux champs d'une structure via un pointeur."
+    },
+
+    {
+        .id = 15,
+        .titre = "Recursivite Fibonacci",
+        .enonce = "Ecrire une fonction recursive qui calcule le n-ieme terme de la suite de Fibonacci.",
+        .categorie = RECURSIVITE,
+        .niveau = 3,
+        .points = 30,
+        .solution = "#include <stdio.h>\n\nint fibonacci(int n) {\n    if(n <= 1) return n;\n    return fibonacci(n-1) + fibonacci(n-2);\n}\n\nint main() {\n    int n = 7;\n    printf(\"Fibonacci(%d) = %d\\n\", n, fibonacci(n));\n    return 0;\n}",
+        .tests = {"Recursivite correcte", "Suite Fibonacci"},
+        .explication = "La suite de Fibonacci: F(0)=0, F(1)=1, F(n)=F(n-1)+F(n-2)."
+    },
+
+    {
+        .id = 16,
+        .titre = "Tri par selection",
+        .enonce = "Implementer l'algorithme de tri par selection sur un tableau d'entiers.",
+        .categorie = TRI,
+        .niveau = 3,
+        .points = 30,
+        .solution = "#include <stdio.h>\n\nvoid tri_selection(int tab[], int taille) {\n    for(int i = 0; i < taille-1; i++) {\n        int min_index = i;\n        for(int j = i+1; j < taille; j++) {\n            if(tab[j] < tab[min_index]) {\n                min_index = j;\n            }\n        }\n        // Echange\n        int temp = tab[i];\n        tab[i] = tab[min_index];\n        tab[min_index] = temp;\n    }\n}\n\nint main() {\n    int tab[] = {64, 25, 12, 22, 11};\n    int taille = 5;\n    \n    tri_selection(tab, taille);\n    \n    printf(\"Tableau trie: \");\n    for(int i = 0; i < taille; i++) {\n        printf(\"%d \", tab[i]);\n    }\n    printf(\"\\n\");\n    \n    return 0;\n}",
+        .tests = {"Tri fonctionnel", "Echange correct"},
+        .explication = "Le tri par selection trouve le minimum et le place au debut a chaque iteration."
     }
 };
 
-int nombre_exercices = 10;
+int nombre_exercices = 16;
 
 // ============ PARCOURS DE LECONS ============
 
@@ -191,12 +264,10 @@ Badge liste_badges[] = {
     {"Recursif Confirme", "A reussi l'exercice de factorielle", 0},
     {"Expert C", "Score total de 100 points", 0}
 };
-
 int nombre_badges = 6;
 
 // ============ ETUDIANT ACTUEL ============
 
-Etudiant etudiant_actuel = {"", 0, {0}, 0, {{0}}, 0, {0}, 0};
 
 // ============ FONCTIONS ============
 

@@ -16,9 +16,4 @@ extern Etudiant etudiant_actuel;
 Exercice* trouver_exercice(int id);
 Lecon* trouver_lecon(int id);
 
-// AJOUTEZ CES DÉCLARATIONS :
-void sauvegarder_progression();
-void charger_progression();
-void verifier_badges();
-
 #endif // EXERCICES_H
