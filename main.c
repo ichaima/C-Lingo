@@ -971,7 +971,7 @@ void menu_progression() {
     int nb_badges_obtenus = 0;
     for(int i = 0; i < nombre_badges; i++) {
         if(liste_badges[i].obtenu) {
-            printf("✓ %s: %s\n", liste_badges[i].nom, liste_badges[i].description);
+            printf("%s: %s\n", liste_badges[i].nom, liste_badges[i].description);
             nb_badges_obtenus++;
         }
     }
