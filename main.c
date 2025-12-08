@@ -4,7 +4,7 @@
 #include <ctype.h>
 #include "exercices.h"
 
-// ============ DÉCLARATIONS ============
+// ============ DECLARATIONS ============
 void afficher_menu_principal();
 void menu_parcours();
 void menu_exercices();
@@ -19,11 +19,13 @@ void attendre_entree();
 void effacer_ecran();
 void mode_pratique(Exercice *ex);
 void initialiser_etudiant();
+int tester_code_simple(char *code_utilisateur, char *code_solution);
+void afficher_statistiques();
 
 // ============ VARIABLES GLOBALES ============
 Etudiant etudiant_actuel = {"", 0, {0}, 0, {{"", "", 0}}, 0, {0}, 0};
 
-// ============ FONCTION POUR EFFACER L'ÉCRAN ============
+// ============ FONCTION POUR EFFACER L'ECRAN ============
 void effacer_ecran() {
     #ifdef _WIN32
         system("cls");
@@ -32,13 +34,73 @@ void effacer_ecran() {
     #endif
 }
 
-// ============ INITIALISER ÉTUDIANT ============
+// ============ INITIALISER ETUDIANT ============
 void initialiser_etudiant() {
     strcpy(etudiant_actuel.nom, "");
     etudiant_actuel.score_total = 0;
     etudiant_actuel.nb_reussis = 0;
     etudiant_actuel.nb_lecons_completees = 0;
     etudiant_actuel.nb_badges = 0;
+
+    // Initialiser le tableau des exercices reussis
+    for(int i = 0; i < 100; i++) {
+        etudiant_actuel.exercices_reussis[i] = 0;
+    }
+
+    // Initialiser le tableau des lecons completees
+    for(int i = 0; i < 20; i++) {
+        etudiant_actuel.lecons_completees[i] = 0;
+    }
+}
+
+// ============ TEST SIMPLE DE CODE ============
+int tester_code_simple(char *code_utilisateur, char *code_solution) {
+    // Version simplifiee du correcteur
+    // Compare les mots-cles principaux
+
+    int score = 0;
+
+    // Verifier les includes
+    if(strstr(code_utilisateur, "#include") != NULL) score += 10;
+
+    // Verifier main()
+    if(strstr(code_utilisateur, "main()") != NULL ||
+       strstr(code_utilisateur, "main (") != NULL) score += 20;
+
+    // Verifier printf
+    if(strstr(code_utilisateur, "printf") != NULL) score += 10;
+
+    // Verifier return
+    if(strstr(code_utilisateur, "return") != NULL) score += 10;
+
+    // Comparaison de longueur (approximative)
+    int len_user = strlen(code_utilisateur);
+    int len_sol = strlen(code_solution);
+
+    if(len_user > len_sol * 0.5) score += 20; // Au moins 50% de la solution
+
+    // Verifier les accolades
+    int count_accolades = 0;
+    for(int i = 0; code_utilisateur[i]; i++) {
+        if(code_utilisateur[i] == '{' || code_utilisateur[i] == '}') count_accolades++;
+    }
+    if(count_accolades >= 2) score += 10;
+
+    // Verifier les points-virgules
+    int count_pv = 0;
+    for(int i = 0; code_utilisateur[i]; i++) {
+        if(code_utilisateur[i] == ';') count_pv++;
+    }
+    if(count_pv >= 2) score += 10;
+
+    // Verifier les parentheses
+    int count_parentheses = 0;
+    for(int i = 0; code_utilisateur[i]; i++) {
+        if(code_utilisateur[i] == '(' || code_utilisateur[i] == ')') count_parentheses++;
+    }
+    if(count_parentheses >= 2) score += 10;
+
+    return score; // Score sur 100
 }
 
 // ============ MAIN ============
@@ -67,7 +129,7 @@ int main() {
                 fgets(etudiant_actuel.nom, MAX_NOM, stdin);
                 etudiant_actuel.nom[strcspn(etudiant_actuel.nom, "\n")] = 0;
 
-                // Créer un nom de fichier basé sur le nom
+                // Creer un nom de fichier basé sur le nom
                 sprintf(nom_fichier, "progression_%s.txt", etudiant_actuel.nom);
                 printf("\nBonjour %s! Votre progression sera sauvegardee dans: %s\n",
                        etudiant_actuel.nom, nom_fichier);
@@ -152,6 +214,7 @@ void menu_parcours() {
     do {
         effacer_ecran();
         printf("\n========== PARCOURS D'APPRENTISSAGE ==========\n");
+        printf("Lecons disponibles (%d lecons):\n", nombre_lecons);
 
         for(int i = 0; i < nombre_lecons; i++) {
             int completee = 0;
@@ -162,12 +225,13 @@ void menu_parcours() {
                 }
             }
 
+            printf("%2d. ", parcours_lecons[i].id);
             if(completee)
                 printf("[X] ");
             else
                 printf("[ ] ");
 
-            printf("%d. %s\n", parcours_lecons[i].id, parcours_lecons[i].titre);
+            printf("%s\n", parcours_lecons[i].titre);
         }
 
         printf("\n0. Retour au menu principal\n");
@@ -212,7 +276,7 @@ void menu_parcours() {
     } while(choix != 0);
 }
 
-// ============ AFFICHAGE LEÇON DÉTAILLÉE ============
+// ============ AFFICHAGE LECON DETAILLEE ============
 void afficher_lecon_detail(Lecon *lecon) {
     effacer_ecran();
     printf("\n========================================\n");
@@ -240,12 +304,14 @@ void afficher_lecon_detail(Lecon *lecon) {
                         }
                     }
 
+                    printf("  ");
                     if(deja_reussi)
                         printf("[REUSSI] ");
                     else
                         printf("[      ] ");
 
-                    printf("%s (Exercice %d, %d pts)\n", ex->titre, ex->id, ex->points);
+                    printf("Exercice %d: %s (%d pts, Niv.%d)\n",
+                           ex->id, ex->titre, ex->points, ex->niveau);
                 }
             }
         }
@@ -258,14 +324,15 @@ void menu_exercices() {
     do {
         effacer_ecran();
         printf("\n========== EXERCICES PRATIQUES ==========\n");
-        printf("Exercices reussis: %d/%d\n",
-               etudiant_actuel.nb_reussis, nombre_exercices);
+        printf("Exercices reussis: %d/%d | Score: %d pts\n",
+               etudiant_actuel.nb_reussis, nombre_exercices, etudiant_actuel.score_total);
         printf("-----------------------------------------\n");
         printf("1. Voir tous les exercices\n");
-        printf("2. Par niveau (Facile -> Difficile)\n");
+        printf("2. Par niveau\n");
         printf("3. Par categorie\n");
         printf("4. Exercices non reussis\n");
-        printf("5. Retour au menu principal\n");
+        printf("5. Statistiques\n");
+        printf("6. Retour au menu principal\n");
         printf("=========================================\n");
         printf("Votre choix : ");
 
@@ -275,7 +342,7 @@ void menu_exercices() {
         switch(choix) {
             case 1: {
                 effacer_ecran();
-                printf("\n=== TOUS LES EXERCICES ===\n\n");
+                printf("\n=== TOUS LES EXERCICES (%d exercices) ===\n\n", nombre_exercices);
                 for(int i = 0; i < nombre_exercices; i++) {
                     int reussi = 0;
                     for(int j = 0; j < etudiant_actuel.nb_reussis; j++) {
@@ -285,13 +352,13 @@ void menu_exercices() {
                         }
                     }
 
+                    printf("%2d. ", banque_exercices[i].id);
                     if(reussi)
-                        printf("[REUSSI] ");
+                        printf("[X] ");
                     else
-                        printf("[      ] ");
+                        printf("[ ] ");
 
-                    printf("%d. %s (Niv.%d, %d pts)\n",
-                           banque_exercices[i].id,
+                    printf("%s (Niv.%d, %d pts)\n",
                            banque_exercices[i].titre,
                            banque_exercices[i].niveau,
                            banque_exercices[i].points);
@@ -339,13 +406,13 @@ void menu_exercices() {
                                 }
                             }
 
+                            printf("%2d. ", banque_exercices[i].id);
                             if(reussi)
-                                printf("[REUSSI] ");
+                                printf("[X] ");
                             else
-                                printf("[      ] ");
+                                printf("[ ] ");
 
-                            printf("%d. %s (%d pts)\n",
-                                   banque_exercices[i].id,
+                            printf("%s (%d pts)\n",
                                    banque_exercices[i].titre,
                                    banque_exercices[i].points);
                             count++;
@@ -378,14 +445,15 @@ void menu_exercices() {
             case 3: {
                 effacer_ecran();
                 printf("\n=== EXERCICES PAR CATEGORIE ===\n");
-                char* noms_categories[] = {
-                    "Variables", "Boucles", "Fonctions", "Pointeurs",
-                    "Structures", "Recursivite", "Tri", "Fichiers"
-                };
-
-                for(int i = 0; i < 8; i++) {
-                    printf("%d. %s\n", i+1, noms_categories[i]);
-                }
+                printf("1. Variables\n");
+                printf("2. Boucles et conditions\n");
+                printf("3. Fonctions\n");
+                printf("4. Pointeurs\n");
+                printf("5. Structures\n");
+                printf("6. Recursivite\n");
+                printf("7. Tri\n");
+                printf("8. Matrices\n");
+                printf("9. Fichiers\n");
                 printf("0. Retour\n");
                 printf("Choix : ");
 
@@ -393,8 +461,12 @@ void menu_exercices() {
                 scanf("%d", &cat_choice);
                 getchar();
 
-                if(cat_choice >= 1 && cat_choice <= 8) {
+                if(cat_choice >= 1 && cat_choice <= 9) {
                     Categorie categorie = cat_choice - 1;
+                    char* noms_categories[] = {
+                        "Variables", "Boucles", "Fonctions", "Pointeurs",
+                        "Structures", "Recursivite", "Tri", "Matrices", "Fichiers"
+                    };
 
                     printf("\nExercices de categorie '%s' :\n", noms_categories[categorie]);
                     int count = 0;
@@ -409,13 +481,13 @@ void menu_exercices() {
                                 }
                             }
 
+                            printf("%2d. ", banque_exercices[i].id);
                             if(reussi)
-                                printf("[REUSSI] ");
+                                printf("[X] ");
                             else
-                                printf("[      ] ");
+                                printf("[ ] ");
 
-                            printf("%d. %s (Niv.%d, %d pts)\n",
-                                   banque_exercices[i].id,
+                            printf("%s (Niv.%d, %d pts)\n",
                                    banque_exercices[i].titre,
                                    banque_exercices[i].niveau,
                                    banque_exercices[i].points);
@@ -461,7 +533,7 @@ void menu_exercices() {
                     }
 
                     if(!reussi) {
-                        printf("%d. %s (Niv.%d, %d pts)\n",
+                        printf("%2d. %s (Niv.%d, %d pts)\n",
                                banque_exercices[i].id,
                                banque_exercices[i].titre,
                                banque_exercices[i].niveau,
@@ -473,7 +545,8 @@ void menu_exercices() {
                 if(count == 0) {
                     printf("\nBravo! Vous avez reussi tous les exercices!\n");
                 } else {
-                    printf("\nChoisissez un exercice (0 pour retour) : ");
+                    printf("\nTotal: %d exercices non reussis\n", count);
+                    printf("Choisissez un exercice (0 pour retour) : ");
                     int ex_id;
                     scanf("%d", &ex_id);
                     getchar();
@@ -492,11 +565,71 @@ void menu_exercices() {
                 if(count > 0) attendre_entree();
                 break;
             }
+
+            case 5: {
+                afficher_statistiques();
+                break;
+            }
         }
-    } while(choix != 5);
+    } while(choix != 6);
 }
 
-// ============ AFFICHAGE EXERCICE DÉTAILLÉ ============
+// ============ AFFICHER STATISTIQUES ============
+void afficher_statistiques() {
+    effacer_ecran();
+    printf("\n=== STATISTIQUES ===\n");
+
+    // Statistiques par niveau
+    printf("\nPar niveau :\n");
+    for(int niveau = 1; niveau <= 3; niveau++) {
+        int total = 0, reussis = 0;
+        for(int i = 0; i < nombre_exercices; i++) {
+            if(banque_exercices[i].niveau == niveau) {
+                total++;
+                for(int j = 0; j < etudiant_actuel.nb_reussis; j++) {
+                    if(etudiant_actuel.exercices_reussis[j] == banque_exercices[i].id) {
+                        reussis++;
+                        break;
+                    }
+                }
+            }
+        }
+        if(total > 0) {
+            float pourcentage = (float)reussis / total * 100;
+            printf("  Niveau %d: %d/%d (%.1f%%)\n", niveau, reussis, total, pourcentage);
+        }
+    }
+
+    // Statistiques par catégorie
+    printf("\nPar categorie :\n");
+    char* noms_categories[] = {
+        "Variables", "Boucles", "Fonctions", "Pointeurs",
+        "Structures", "Recursivite", "Tri", "Matrices", "Fichiers"
+    };
+
+    for(int cat = 0; cat < 9; cat++) {
+        int total = 0, reussis = 0;
+        for(int i = 0; i < nombre_exercices; i++) {
+            if(banque_exercices[i].categorie == cat) {
+                total++;
+                for(int j = 0; j < etudiant_actuel.nb_reussis; j++) {
+                    if(etudiant_actuel.exercices_reussis[j] == banque_exercices[i].id) {
+                        reussis++;
+                        break;
+                    }
+                }
+            }
+        }
+        if(total > 0) {
+            float pourcentage = (float)reussis / total * 100;
+            printf("  %-15s: %d/%d (%.1f%%)\n", noms_categories[cat], reussis, total, pourcentage);
+        }
+    }
+
+    attendre_entree();
+}
+
+// ============ AFFICHAGE EXERCICE DETAILLE ============
 void afficher_exercice_detail(Exercice *ex) {
     int sous_choix;
 
@@ -504,9 +637,9 @@ void afficher_exercice_detail(Exercice *ex) {
         effacer_ecran();
         printf("\n========================================\n");
         printf("EXERCICE %d: %s\n", ex->id, ex->titre);
-        printf("Categorie: ");
 
-        // Afficher la catégorie
+        // Afficher la categorie
+        printf("Categorie: ");
         switch(ex->categorie) {
             case VARIABLES: printf("Variables"); break;
             case BOUCLES: printf("Boucles et conditions"); break;
@@ -515,6 +648,7 @@ void afficher_exercice_detail(Exercice *ex) {
             case STRUCTURES: printf("Structures"); break;
             case RECURSIVITE: printf("Recursivite"); break;
             case TRI: printf("Tri"); break;
+            case MATRICES: printf("Matrices"); break;
             case FICHIERS: printf("Fichiers"); break;
             default: printf("Autre");
         }
@@ -528,7 +662,7 @@ void afficher_exercice_detail(Exercice *ex) {
 
         printf("Que voulez-vous faire ?\n");
         printf("1. Voir la solution\n");
-        printf("2. Essayer de resoudre (mode pratique)\n");
+        printf("2. Essayer de resoudre (mode pratique avec correction)\n");
         printf("3. Marquer comme reussi\n");
         printf("4. Retour aux exercices\n");
         printf("Choix : ");
@@ -567,18 +701,18 @@ void afficher_exercice_detail(Exercice *ex) {
     } while(sous_choix != 4);
 }
 
-// ============ MODE PRATIQUE ============
+// ============ MODE PRATIQUE AVEC CORRECTION ============
 void mode_pratique(Exercice *ex) {
     effacer_ecran();
-    printf("\n=== MODE PRATIQUE ===\n");
+    printf("\n=== MODE PRATIQUE AVEC CORRECTION ===\n");
     printf("Exercice: %s\n\n", ex->titre);
     printf("Instructions:\n");
-    printf("1. Ecrivez votre code pour resoudre l'exercice\n");
-    printf("2. Le code doit etre complet avec main()\n");
-    printf("3. Pour terminer, ecrivez 'FIN' sur une ligne\n\n");
+    printf("- Ecrivez votre code pour resoudre l'exercice\n");
+    printf("- Le code doit etre complet (avec main())\n");
+    printf("- Pour terminer, ecrivez 'FIN' sur une ligne seule\n\n");
 
-    printf("Votre code (terminez par 'FIN' sur une ligne separee) :\n");
-    printf("--------------------------------------------------------\n");
+    printf("Votre code (terminez par 'FIN' sur une ligne) :\n");
+    printf("------------------------------------------------\n");
 
     char code_utilisateur[5000] = "";
     char ligne[200];
@@ -598,69 +732,89 @@ void mode_pratique(Exercice *ex) {
         strcat(code_utilisateur, "\n");
     }
 
-    printf("\n=== CODE SOUMIS ===\n");
+    printf("\n=== VOTRE CODE ===\n");
     printf("%s\n", code_utilisateur);
 
-    printf("\nQue voulez-vous faire ?\n");
-    printf("1. Tester mon code (compilation)\n");
-    printf("2. Comparer avec la solution\n");
-    printf("3. Abandonner et voir la solution\n");
+    // Evaluation automatique
+    printf("\n=== EVALUATION AUTOMATIQUE ===\n");
+    int score = tester_code_simple(code_utilisateur, ex->solution);
+
+    printf("Score de conformite: %d/100\n", score);
+
+    if(score >= 70) {
+        printf("Niveau: BON - Votre code semble correct!\n");
+    } else if(score >= 40) {
+        printf("Niveau: MOYEN - Il manque des elements importants\n");
+    } else {
+        printf("Niveau: INSUFFISANT - Revoyez les bases\n");
+    }
+
+    printf("\n=== ANALYSE ===\n");
+
+    // Analyse des elements trouves
+    if(strstr(code_utilisateur, "#include") == NULL) {
+        printf("- ATTENTION: Il manque #include <stdio.h>\n");
+    } else {
+        printf("- OK: Les includes sont presents\n");
+    }
+
+    if(strstr(code_utilisateur, "main") == NULL) {
+        printf("- ERREUR: Il manque la fonction main()\n");
+    } else {
+        printf("- OK: La fonction main() est presente\n");
+    }
+
+    if(strstr(code_utilisateur, "printf") == NULL) {
+        printf("- ATTENTION: Vous n'affichez rien a l'ecran\n");
+    } else {
+        printf("- OK: Vous utilisez printf() pour afficher\n");
+    }
+
+    if(strstr(code_utilisateur, "return") == NULL) {
+        printf("- ATTENTION: Il manque return 0; dans main()\n");
+    } else {
+        printf("- OK: Vous retournez une valeur\n");
+    }
+
+    printf("\nQue voulez-vous faire maintenant ?\n");
+    printf("1. Voir la solution officielle pour comparer\n");
+    printf("2. Marquer cet exercice comme reussi\n");
+    printf("3. Reessayer\n");
+    printf("4. Retour\n");
     printf("Choix : ");
 
-    int choix_test;
-    scanf("%d", &choix_test);
+    int choix_apres;
+    scanf("%d", &choix_apres);
     getchar();
 
-    switch(choix_test) {
+    switch(choix_apres) {
         case 1:
-            printf("\nFonctionnalite de compilation en cours de developpement...\n");
-            printf("Pour l'instant, vous pouvez copier votre code dans un fichier .c\n");
-            printf("et le compiler avec gcc.\n");
-            attendre_entree();
-            break;
-
-        case 2:
-            printf("\n=== COMPARAISON AVEC LA SOLUTION ===\n");
-            printf("\nVotre code :\n");
-            printf("------------\n%s\n", code_utilisateur);
-
-            printf("\nSolution proposee :\n");
-            printf("-------------------\n%s\n", ex->solution);
-
-            printf("\nAnalysez les differences.\n");
-
-            char evaluation;
-            printf("\nPensez-vous que votre solution est correcte ? (o/n) : ");
-            scanf("%c", &evaluation);
-            getchar();
-
-            if(evaluation == 'o' || evaluation == 'O') {
-                marquer_exercice_reussi(ex->id, ex->points);
-            } else {
-                printf("\nContinuez a travailler ! La pratique rend parfait.\n");
-                attendre_entree();
-            }
-            break;
-
-        case 3:
             printf("\n=== SOLUTION OFFICIELLE ===\n");
             printf("%s\n", ex->solution);
 
-            printf("\nPrenez le tempo d'etudier cette solution.\n");
-            printf("Voulez-vous marquer cet exercice comme compris ? (o/n) : ");
+            printf("\nComparaison terminee. Voulez-vous marquer comme reussi ? (o/n) : ");
+            char evaluation;
             scanf("%c", &evaluation);
             getchar();
 
             if(evaluation == 'o' || evaluation == 'O') {
                 marquer_exercice_reussi(ex->id, ex->points);
             }
+            break;
+
+        case 2:
+            marquer_exercice_reussi(ex->id, ex->points);
+            break;
+
+        case 3:
+            mode_pratique(ex);
             break;
     }
 }
 
-// ============ MARQUER EXERCICE RÉUSSI ============
+// ============ MARQUER EXERCICE REUSSI ============
 void marquer_exercice_reussi(int id_exercice, int points) {
-    // Vérifier si déjà réussi
+    // Verifier si deja reussi
     for(int i = 0; i < etudiant_actuel.nb_reussis; i++) {
         if(etudiant_actuel.exercices_reussis[i] == id_exercice) {
             printf("\nVous avez deja reussi cet exercice!\n");
@@ -669,7 +823,7 @@ void marquer_exercice_reussi(int id_exercice, int points) {
         }
     }
 
-    // Ajouter aux exercices réussis
+    // Ajouter aux exercices reussis
     etudiant_actuel.exercices_reussis[etudiant_actuel.nb_reussis] = id_exercice;
     etudiant_actuel.nb_reussis++;
     etudiant_actuel.score_total += points;
@@ -678,14 +832,38 @@ void marquer_exercice_reussi(int id_exercice, int points) {
     printf("Vous avez reussi l'exercice et gagne %d points!\n", points);
     printf("Nouveau score total: %d points\n", etudiant_actuel.score_total);
 
-    // Vérifier les badges
+    // Verifier les badges
     verifier_badges();
 
     attendre_entree();
 }
 
-// ============ VÉRIFIER BADGES ============
+// ============ VERIFIER BADGES ============
 void verifier_badges() {
+    int badges_variables = 0;
+    int badges_fonctions = 0;
+    int badges_pointeurs = 0;
+    int badges_structures = 0;
+    int badges_tri = 0;
+    int badges_niveau1 = 0;
+    int badges_niveau2 = 0;
+    int badges_niveau3 = 0;
+
+    // Compter les exercices par categorie/niveau
+    for(int i = 0; i < etudiant_actuel.nb_reussis; i++) {
+        Exercice *ex = trouver_exercice(etudiant_actuel.exercices_reussis[i]);
+        if(ex) {
+            if(ex->categorie == VARIABLES) badges_variables++;
+            if(ex->categorie == FONCTIONS) badges_fonctions++;
+            if(ex->categorie == POINTEURS) badges_pointeurs++;
+            if(ex->categorie == STRUCTURES) badges_structures++;
+            if(ex->categorie == TRI) badges_tri++;
+            if(ex->niveau == 1) badges_niveau1++;
+            if(ex->niveau == 2) badges_niveau2++;
+            if(ex->niveau == 3) badges_niveau3++;
+        }
+    }
+
     // Badge "Premier pas" (1 exercice)
     if(etudiant_actuel.nb_reussis >= 1 && liste_badges[0].obtenu == 0) {
         liste_badges[0].obtenu = 1;
@@ -701,38 +879,31 @@ void verifier_badges() {
     }
 
     // Badge "Maître des bases" (tous les exercices niveau 1)
-    int nb_niveau1 = 0;
-    for(int i = 0; i < etudiant_actuel.nb_reussis; i++) {
-        Exercice *ex = trouver_exercice(etudiant_actuel.exercices_reussis[i]);
-        if(ex && ex->niveau == 1) {
-            nb_niveau1++;
-        }
-    }
-
-    if(nb_niveau1 >= 3 && liste_badges[2].obtenu == 0) { // 3 exercices niveau 1
+    if(badges_niveau1 >= 3 && liste_badges[2].obtenu == 0) {
         liste_badges[2].obtenu = 1;
         printf("\n>>> NOUVEAU BADGE : %s\n", liste_badges[2].nom);
         printf("    %s\n", liste_badges[2].description);
     }
 
-    // Badge "Pointeur Pro" (exercice 7 réussi)
+    // Badge "Pointeur Pro" (2 exercices pointeurs)
+    if(badges_pointeurs >= 2 && liste_badges[3].obtenu == 0) {
+        liste_badges[3].obtenu = 1;
+        printf("\n>>> NOUVEAU BADGE : %s\n", liste_badges[3].nom);
+        printf("    %s\n", liste_badges[3].description);
+    }
+
+    // Badge "Récursif Confirmé" (exercice 11 réussi)
+    int recursif_reussi = 0;
     for(int i = 0; i < etudiant_actuel.nb_reussis; i++) {
-        if(etudiant_actuel.exercices_reussis[i] == 7 && liste_badges[3].obtenu == 0) {
-            liste_badges[3].obtenu = 1;
-            printf("\n>>> NOUVEAU BADGE : %s\n", liste_badges[3].nom);
-            printf("    %s\n", liste_badges[3].description);
+        if(etudiant_actuel.exercices_reussis[i] == 11) {
+            recursif_reussi = 1;
             break;
         }
     }
-
-    // Badge "Récursif Confirmé" (exercice 9 réussi)
-    for(int i = 0; i < etudiant_actuel.nb_reussis; i++) {
-        if(etudiant_actuel.exercices_reussis[i] == 9 && liste_badges[4].obtenu == 0) {
-            liste_badges[4].obtenu = 1;
-            printf("\n>>> NOUVEAU BADGE : %s\n", liste_badges[4].nom);
-            printf("    %s\n", liste_badges[4].description);
-            break;
-        }
+    if(recursif_reussi && liste_badges[4].obtenu == 0) {
+        liste_badges[4].obtenu = 1;
+        printf("\n>>> NOUVEAU BADGE : %s\n", liste_badges[4].nom);
+        printf("    %s\n", liste_badges[4].description);
     }
 
     // Badge "Expert C" (100 points)
@@ -740,6 +911,34 @@ void verifier_badges() {
         liste_badges[5].obtenu = 1;
         printf("\n>>> NOUVEAU BADGE : %s\n", liste_badges[5].nom);
         printf("    %s\n", liste_badges[5].description);
+    }
+
+    // Badge "Maitre des fonctions" (3 exercices fonctions)
+    if(badges_fonctions >= 3 && liste_badges[6].obtenu == 0) {
+        liste_badges[6].obtenu = 1;
+        printf("\n>>> NOUVEAU BADGE : %s\n", liste_badges[6].nom);
+        printf("    %s\n", liste_badges[6].description);
+    }
+
+    // Badge "Roi des structures" (2 exercices structures)
+    if(badges_structures >= 2 && liste_badges[7].obtenu == 0) {
+        liste_badges[7].obtenu = 1;
+        printf("\n>>> NOUVEAU BADGE : %s\n", liste_badges[7].nom);
+        printf("    %s\n", liste_badges[7].description);
+    }
+
+    // Badge "Gourou des tris" (2 exercices tri)
+    if(badges_tri >= 2 && liste_badges[8].obtenu == 0) {
+        liste_badges[8].obtenu = 1;
+        printf("\n>>> NOUVEAU BADGE : %s\n", liste_badges[8].nom);
+        printf("    %s\n", liste_badges[8].description);
+    }
+
+    // Badge "Légende C" (tous les exercices)
+    if(etudiant_actuel.nb_reussis >= nombre_exercices && liste_badges[9].obtenu == 0) {
+        liste_badges[9].obtenu = 1;
+        printf("\n>>> NOUVEAU BADGE : %s\n", liste_badges[9].nom);
+        printf("    %s\n", liste_badges[9].description);
     }
 }
 
@@ -752,17 +951,17 @@ void menu_progression() {
     printf("Exercices reussis: %d/%d\n", etudiant_actuel.nb_reussis, nombre_exercices);
     printf("Lecons completees: %d/%d\n", etudiant_actuel.nb_lecons_completees, nombre_lecons);
 
-    // Calculer et afficher la barre de progression
+    // Calculer le pourcentage
     if(nombre_exercices > 0) {
         float pourcentage = (float)etudiant_actuel.nb_reussis / nombre_exercices * 100;
-        printf("\nProgression globale: %.1f%%\n", pourcentage);
+        printf("Progression: %.1f%%\n", pourcentage);
 
         // Barre de progression
         printf("[");
-        int bar_length = 50;
-        int filled = (int)(pourcentage / 100 * bar_length);
-        for(int i = 0; i < bar_length; i++) {
-            if(i < filled) printf("#");
+        int largeur = 50;
+        int rempli = (int)(pourcentage / 100 * largeur);
+        for(int i = 0; i < largeur; i++) {
+            if(i < rempli) printf("#");
             else printf(".");
         }
         printf("]\n");
@@ -784,28 +983,14 @@ void menu_progression() {
         printf("\nTotal badges: %d/%d\n", nb_badges_obtenus, nombre_badges);
     }
 
-    // Statistiques par niveau
-    printf("\n--- Statistiques par niveau ---\n");
-    for(int niveau = 1; niveau <= 3; niveau++) {
-        int total_niveau = 0;
-        int reussi_niveau = 0;
-
-        for(int i = 0; i < nombre_exercices; i++) {
-            if(banque_exercices[i].niveau == niveau) {
-                total_niveau++;
-                for(int j = 0; j < etudiant_actuel.nb_reussis; j++) {
-                    if(etudiant_actuel.exercices_reussis[j] == banque_exercices[i].id) {
-                        reussi_niveau++;
-                        break;
-                    }
-                }
+    // Afficher les exercices reussis
+    if(etudiant_actuel.nb_reussis > 0) {
+        printf("\n--- Exercices reussis ---\n");
+        for(int i = 0; i < etudiant_actuel.nb_reussis; i++) {
+            Exercice *ex = trouver_exercice(etudiant_actuel.exercices_reussis[i]);
+            if(ex) {
+                printf("- %s (%d pts, Niv.%d)\n", ex->titre, ex->points, ex->niveau);
             }
-        }
-
-        if(total_niveau > 0) {
-            printf("Niveau %d: %d/%d (%.0f%%)\n",
-                   niveau, reussi_niveau, total_niveau,
-                   (float)reussi_niveau / total_niveau * 100);
         }
     }
 
@@ -816,7 +1001,7 @@ void menu_progression() {
 void sauvegarder_progression(const char *nom_fichier) {
     FILE *fichier = fopen(nom_fichier, "w");
     if(fichier == NULL) {
-        return; // Pas d'erreur affichée pour éviter de perturber l'utilisateur
+        return;
     }
 
     fprintf(fichier, "%s\n", etudiant_actuel.nom);
@@ -834,6 +1019,12 @@ void sauvegarder_progression(const char *nom_fichier) {
     }
     fprintf(fichier, "\n");
 
+    // Sauvegarder les badges
+    for(int i = 0; i < nombre_badges; i++) {
+        fprintf(fichier, "%d ", liste_badges[i].obtenu);
+    }
+    fprintf(fichier, "\n");
+
     fclose(fichier);
 }
 
@@ -841,66 +1032,71 @@ void sauvegarder_progression(const char *nom_fichier) {
 void charger_progression(const char *nom_fichier) {
     FILE *fichier = fopen(nom_fichier, "r");
     if(fichier == NULL) {
-        return; // Pas de fichier existant
+        return;
     }
 
-    // Lire les données
-    char ligne[100];
+    // Reinitialiser
+    initialiser_etudiant();
 
-    // Nom
-    if(fgets(ligne, sizeof(ligne), fichier) != NULL) {
+    char ligne[200];
+    int ligne_num = 0;
+
+    while(fgets(ligne, sizeof(ligne), fichier) != NULL) {
         ligne[strcspn(ligne, "\n")] = 0;
-        strcpy(etudiant_actuel.nom, ligne);
-    }
 
-    // Score
-    if(fgets(ligne, sizeof(ligne), fichier) != NULL) {
-        etudiant_actuel.score_total = atoi(ligne);
-    }
-
-    // Nb exercices réussis
-    if(fgets(ligne, sizeof(ligne), fichier) != NULL) {
-        etudiant_actuel.nb_reussis = atoi(ligne);
-    }
-
-    // IDs des exercices réussis
-    if(fgets(ligne, sizeof(ligne), fichier) != NULL && etudiant_actuel.nb_reussis > 0) {
-        ligne[strcspn(ligne, "\n")] = 0;
-        char *token = strtok(ligne, " ");
-        int i = 0;
-        while(token != NULL && i < etudiant_actuel.nb_reussis) {
-            etudiant_actuel.exercices_reussis[i] = atoi(token);
-            token = strtok(NULL, " ");
-            i++;
+        switch(ligne_num) {
+            case 0: // Nom
+                strcpy(etudiant_actuel.nom, ligne);
+                break;
+            case 1: // Score
+                etudiant_actuel.score_total = atoi(ligne);
+                break;
+            case 2: // Nb exercices reussis
+                etudiant_actuel.nb_reussis = atoi(ligne);
+                break;
+            case 3: { // IDs des exercices reussis
+                if(etudiant_actuel.nb_reussis > 0) {
+                    char *token = strtok(ligne, " ");
+                    int i = 0;
+                    while(token != NULL && i < etudiant_actuel.nb_reussis) {
+                        etudiant_actuel.exercices_reussis[i] = atoi(token);
+                        token = strtok(NULL, " ");
+                        i++;
+                    }
+                }
+                break;
+            }
+            case 4: // Nb lecons completees
+                etudiant_actuel.nb_lecons_completees = atoi(ligne);
+                break;
+            case 5: { // IDs des lecons completees
+                if(etudiant_actuel.nb_lecons_completees > 0) {
+                    char *token = strtok(ligne, " ");
+                    int i = 0;
+                    while(token != NULL && i < etudiant_actuel.nb_lecons_completees) {
+                        etudiant_actuel.lecons_completees[i] = atoi(token);
+                        token = strtok(NULL, " ");
+                        i++;
+                    }
+                }
+                break;
+            }
+            case 6: { // Badges
+                char *token = strtok(ligne, " ");
+                int i = 0;
+                while(token != NULL && i < nombre_badges) {
+                    liste_badges[i].obtenu = atoi(token);
+                    token = strtok(NULL, " ");
+                    i++;
+                }
+                break;
+            }
         }
-    }
-
-    // Nb leçons complétées
-    if(fgets(ligne, sizeof(ligne), fichier) != NULL) {
-        etudiant_actuel.nb_lecons_completees = atoi(ligne);
-    }
-
-    // IDs des leçons complétées
-    if(fgets(ligne, sizeof(ligne), fichier) != NULL && etudiant_actuel.nb_lecons_completees > 0) {
-        ligne[strcspn(ligne, "\n")] = 0;
-        char *token = strtok(ligne, " ");
-        int i = 0;
-        while(token != NULL && i < etudiant_actuel.nb_lecons_completees) {
-            etudiant_actuel.lecons_completees[i] = atoi(token);
-            token = strtok(NULL, " ");
-            i++;
-        }
+        ligne_num++;
     }
 
     fclose(fichier);
-
-    // Recalculer les badges
-    for(int i = 0; i < nombre_badges; i++) {
-        liste_badges[i].obtenu = 0;
-    }
-    verifier_badges();
 }
-
 // ============ ATTENDRE ENTREE ============
 void attendre_entree() {
     printf("\nAppuyez sur Entree pour continuer...");

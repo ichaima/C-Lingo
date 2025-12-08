@@ -3,7 +3,7 @@
 
 #include "structures.h"
 
-// Déclarations des variables globales
+// Declarations des variables globales
 extern Exercice banque_exercices[];
 extern int nombre_exercices;
 extern Lecon parcours_lecons[];
@@ -12,8 +12,10 @@ extern Badge liste_badges[];
 extern int nombre_badges;
 extern Etudiant etudiant_actuel;
 
-// Déclarations des fonctions
+// Declarations des fonctions
 Exercice* trouver_exercice(int id);
 Lecon* trouver_lecon(int id);
+void initialiser_badges();
+void afficher_categories();
 
 #endif // EXERCICES_H

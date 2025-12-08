@@ -7,19 +7,19 @@
 #define MAX_TITRE 100
 #define MAX_SOLUTION 2000
 #define MAX_TEST 100
-#define MAX_LECON 1000  // CHANGÉ : "LEÇON" -> "LECON"
+#define MAX_LECON 2000
 
-// Catégories d'exercices
+// Categories d'exercices
 typedef enum {
-    POINTEURS,
-    STRUCTURES,
-    RECURSIVITE,
-    FICHIERS,
-    MATRICES,
-    TRI,
-    VARIABLES,
-    BOUCLES,
-    FONCTIONS
+    VARIABLES,      // 0
+    BOUCLES,        // 1
+    FONCTIONS,      // 2
+    POINTEURS,      // 3
+    STRUCTURES,     // 4
+    RECURSIVITE,    // 5
+    TRI,            // 6
+    MATRICES,       // 7
+    FICHIERS        // 8
 } Categorie;
 
 // Structure pour un exercice
@@ -29,19 +29,19 @@ typedef struct {
     char enonce[MAX_ENONCE];
     Categorie categorie;
     int niveau;                  // 1=facile, 2=moyen, 3=difficile
-    int points;                  // Points gagnés si réussi
+    int points;                  // Points gagnes si reussi
     char solution[MAX_SOLUTION];
     char tests[3][MAX_TEST];
     char explication[500];       // Explication du concept
 } Exercice;
 
-// Structure pour une leçon
+// Structure pour une lecon
 typedef struct {
     int id;
     char titre[100];
-    char contenu[MAX_LECON];     // CHANGÉ : "LEÇON" -> "LECON"
+    char contenu[MAX_LECON];
     char exemple[500];           // Exemple de code
-    int exercices_lies[5];       // IDs des exercices liés
+    int exercices_lies[5];       // IDs des exercices lies
     int nb_exercices_lies;
 } Lecon;
 
@@ -52,13 +52,13 @@ typedef struct {
     int obtenu; // 0 = non obtenu, 1 = obtenu
 } Badge;
 
-// Structure pour un étudiant
+// Structure pour un etudiant
 typedef struct {
     char nom[MAX_NOM];
     int score_total;
     int exercices_reussis[100];
     int nb_reussis;
-    Badge badges[10];
+    Badge badges[20];
     int nb_badges;
     int lecons_completees[20];
     int nb_lecons_completees;
