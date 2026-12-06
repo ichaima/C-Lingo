@@ -172,7 +172,7 @@ Elle indique donc si un code *ressemble* à une solution, pas s'il est *correct*
 ## 👩‍💻 Auteure
 
 **Chaima Baraket**, projet en langage C, 2026
-🔗 [GitHub : @ichaima](https://github.com/ichaima) · [LinkedIn](https://www.linkedin.com/in/shaymabaraket/)
+🔗 [GitHub : @ichaima](https://github.com/ichaima) · [LinkedIn](https://www.linkedin.com/in/chaimabaraket/)
 
 ---
 
