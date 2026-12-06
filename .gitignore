@@ -1,0 +1,25 @@
+# Binaires et objets
+bin/
+obj/
+*.o
+*.exe
+c-lingo
+C-Lingo
+
+# Fichiers locaux Code::Blocks
+*.depend
+*.layout
+
+# Progressions des utilisateurs (générées à l'exécution)
+progression*.txt
+
+# Fichiers temporaires du correcteur
+test_code.c
+test_program
+erreurs.txt
+
+# OS / éditeurs
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
